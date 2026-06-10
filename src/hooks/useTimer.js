@@ -5,23 +5,23 @@ export default function useTimer() {
   const [showClock, setShowClock] = useState(false);
   const [freqTmrData, setFreqTmrData] = useState([]);
 
-  // Picker values
+  // Picker States
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(21);
   const [seconds, setSeconds] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
 
-  // Core background tracking references
+  // Production Refs
   const intervalRef = useRef(null);
   const endTimeRef = useRef(0);
   const totalDurationRef = useRef(0);
 
-  // Keep chosen values synchronized smoothly 
+  // Synchronize picker values into ref
   useEffect(() => {
     totalDurationRef.current = hours * 3600 + minutes * 60 + seconds;
   }, [hours, minutes, seconds]);
 
-  // Main countdown lifecycle engine
+  // Main Production Timer Cycle Hook
   useEffect(() => {
     if (startTimer) {
       if (!showClock) {
@@ -54,6 +54,7 @@ export default function useTimer() {
       }, 200);
 
     } else {
+      setShowClock(false); 
       if (intervalRef.current) clearInterval(intervalRef.current);
     }
 
@@ -62,7 +63,7 @@ export default function useTimer() {
     };
   }, [startTimer, showClock, timeLeft]);
 
-  // Action methods exposed to the UI
+  // Logic Handlers
   const handleAddTmr = () => {
     setFreqTmrData((prev) => [
       ...prev,
@@ -75,7 +76,7 @@ export default function useTimer() {
     ]);
   };
 
-  const handleSetTimerOnListClick = (hoursStr, minStr, secStr) => {
+  const handleSetTimerOnListCLick = (hoursStr, minStr, secStr) => {
     setStartTimer(false);
     setShowClock(false);
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -87,7 +88,9 @@ export default function useTimer() {
     setHours(hoursInNumber);
     setMinutes(minsInNumber);
     setSeconds(secsInNumber);
-    setTimeLeft(hoursInNumber * 3600 + minsInNumber * 60 + secsInNumber);
+
+    const totalSecs = hoursInNumber * 3600 + minsInNumber * 60 + secsInNumber;
+    setTimeLeft(totalSecs);
   };
 
   const handleReset = () => {
@@ -100,11 +103,12 @@ export default function useTimer() {
     if (intervalRef.current) clearInterval(intervalRef.current);
   };
 
-  // Derived display structures
+  // Math conversions for presentation view formatting
   const displayHours = Math.floor(timeLeft / 3600);
   const displayMinutes = Math.floor((timeLeft % 3600) / 60);
   const displaySeconds = timeLeft % 60;
 
+  // Return everything the UI needs to display text or register button interactions
   return {
     startTimer,
     setStartTimer,
@@ -120,7 +124,7 @@ export default function useTimer() {
     displayMinutes,
     displaySeconds,
     handleAddTmr,
-    handleSetTimerOnListClick,
-    handleReset
+    handleSetTimerOnListCLick,
+    handleReset,
   };
 }

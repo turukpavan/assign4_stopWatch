@@ -3,9 +3,10 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native
 import Clock from '../components/Clock';
 import WheelPicker from '@quidone/react-native-wheel-picker';
 import Controllers from '../components/Controllers';
-import useTimer from '../hooks/useTimer'; // Importing our new hook
+import useTimer from '../hooks/useTimer'; // Import your custom hook
 
 export default function TimerScreen() {
+  // Extract all business states and handlers directly from your hook
   const {
     startTimer,
     setStartTimer,
@@ -21,8 +22,8 @@ export default function TimerScreen() {
     displayMinutes,
     displaySeconds,
     handleAddTmr,
-    handleSetTimerOnListClick,
-    handleReset
+    handleSetTimerOnListCLick,
+    handleReset,
   } = useTimer();
 
   const createDataArr = max => {
@@ -36,7 +37,11 @@ export default function TimerScreen() {
     <View style={styles.container}>
       {showClock ? (
         <View style={styles.clockActiveContainer}>
-          <Clock hour={displayHours} min={displayMinutes} sec={displaySeconds} />
+          <Clock
+            hour={displayHours}
+            min={displayMinutes}
+            sec={displaySeconds}
+          />
         </View>
       ) : (
         <View style={styles.setupContainer}>
@@ -82,7 +87,7 @@ export default function TimerScreen() {
               renderItem={({ item }) => (
                 <TouchableOpacity 
                   style={styles.flatlistContainer}
-                  onPress={() => handleSetTimerOnListClick(item.hours, item.minutes, item.seconds)}
+                  onPress={() => handleSetTimerOnListCLick(item.hours, item.minutes, item.seconds)}
                 >
                   <Text style={{ color: 'white' }}>{item.id}</Text>
                   <Text style={{ color: 'white' }}>{`${item.hours}:${item.minutes}.${item.seconds}`}</Text>
