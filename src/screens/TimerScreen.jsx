@@ -1,18 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import Clock from '../components/Clock';
 import WheelPicker from '@quidone/react-native-wheel-picker';
 import Controllers from '../components/Controllers';
+import useTimer from '../hooks/useTimer'; // Importing our new hook
 
 export default function TimerScreen() {
-  const [startTimer, setStartTimer] = useState(false);
-  const [showClock, setShowClock] = useState(false);
-  const [freqTmrData, setFreqTmrData] = useState([]);
-
-  const [hours, setHours] = useState(0);
-  const [minutes, setMinutes] = useState(21);
-  const [seconds, setSeconds] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(0);
+  const {
+    startTimer,
+    setStartTimer,
+    showClock,
+    freqTmrData,
+    hours,
+    setHours,
+    minutes,
+    setMinutes,
+    seconds,
+    setSeconds,
+    displayHours,
+    displayMinutes,
+    displaySeconds,
+    handleAddTmr,
+    handleSetTimerOnListClick,
+    handleReset
+  } = useTimer();
 
   const createDataArr = max => {
     return [...Array(max).keys()].map(index => ({
@@ -21,82 +32,11 @@ export default function TimerScreen() {
     }));
   };
 
-  useEffect(() => {
-    let intervalId = null;
-
-    if (startTimer) {
-      if (!showClock) {
-        const totalSecs = hours * 3600 + minutes * 60 + seconds;
-
-        if (totalSecs > 0) {
-          setTimeLeft(totalSecs);
-          setShowClock(true);
-        } else {
-          setStartTimer(false);
-          return;
-        }
-      }
-
-      intervalId = setInterval(() => {
-        setTimeLeft(prevTime => {
-          if (prevTime <= 1) {
-            clearInterval(intervalId);
-            setStartTimer(false);
-            setShowClock(false);
-            return 0;
-          }
-          return prevTime - 1;
-        });
-      }, 1000);
-    } else {
-      setShowClock(false);
-      if (intervalId) clearInterval(intervalId);
-    }
-
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [startTimer, showClock, hours, minutes, seconds]);
-
-  const displayHours = Math.floor(timeLeft / 3600);
-  const displayMinutes = Math.floor((timeLeft % 3600) / 60);
-  const displaySeconds = timeLeft % 60;
-
-  const handleAddTmr = () => {
-    setFreqTmrData((prev) => [
-      ...prev,
-      {
-        id: prev.length ? String(prev.length + 1) : "1",
-        hours: String(hours).padStart(2, '0'),
-        minutes: String(minutes).padStart(2, '0'),
-        seconds: String(seconds).padStart(2, '0')
-      }
-    ]);
-  };
-
-  const handleSetTimerOnListCLick = (hoursStr, minStr, secStr) => {
-    const hoursInNumber = Number(hoursStr) || 0;
-    const minsInNumber = Number(minStr) || 0;
-    const secsInNumber = Number(secStr) || 0;
-
-    setHours(hoursInNumber);
-    setMinutes(minsInNumber);
-    setSeconds(secsInNumber);
-
-    const totalSecs = hoursInNumber * 3600 + minsInNumber * 60 + secsInNumber;
-    setTimeLeft(totalSecs);
-  };
-
   return (
     <View style={styles.container}>
       {showClock ? (
-        // FIXED: The clock container expands to push the controllers down
         <View style={styles.clockActiveContainer}>
-          <Clock
-            hour={displayHours}
-            min={displayMinutes}
-            sec={displaySeconds}
-          />
+          <Clock hour={displayHours} min={displayMinutes} sec={displaySeconds} />
         </View>
       ) : (
         <View style={styles.setupContainer}>
@@ -138,16 +78,16 @@ export default function TimerScreen() {
           <View style={{ flex: 1 }}>
             <FlatList
               data={freqTmrData}
+              keyExtractor={item => item.id}
               renderItem={({ item }) => (
                 <TouchableOpacity 
                   style={styles.flatlistContainer}
-                  onPress={() => handleSetTimerOnListCLick(item.hours, item.minutes, item.seconds)}
+                  onPress={() => handleSetTimerOnListClick(item.hours, item.minutes, item.seconds)}
                 >
                   <Text style={{ color: 'white' }}>{item.id}</Text>
                   <Text style={{ color: 'white' }}>{`${item.hours}:${item.minutes}.${item.seconds}`}</Text>
                 </TouchableOpacity>
               )}
-              keyExtractor={item => item.id}
             />
           </View>
         </View>
@@ -158,13 +98,7 @@ export default function TimerScreen() {
         <Controllers
           setIsRunning={setStartTimer}
           isRunning={startTimer}
-          onReset={() => {
-            setHours(0);
-            setMinutes(0);
-            setSeconds(0);
-            setTimeLeft(0);
-            setStartTimer(false);
-          }}
+          onReset={handleReset}
           type='Timer'
         />
       </View>
@@ -183,10 +117,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // FIXED: New style for when the clock is active
   clockActiveContainer: {
-    flex: 1,                  // Takes up all available top screen space
-    justifyContent: 'flex-start', // Centers the clock digits vertically in that top space
+    flex: 1,                  
+    justifyContent: 'center', 
     alignItems: 'center',
   },
   pickerContainer: {
@@ -230,7 +163,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   controllersContainer: {
-    paddingBottom: 40, // Elegant padding from the home indicator bar / screen bottom
+    paddingBottom: 40, 
     justifyContent: 'center',
   },
   flatlistContainer: {
